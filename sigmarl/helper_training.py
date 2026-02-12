@@ -1124,6 +1124,7 @@ class Parameters:
         is_communication_noise: str = False,  # Whether to inject communication noise to propagated actions
         communication_noise_level: float = 0.1,  # Defines the variance of the normal distribution modeling the noise.
         is_using_cbf: bool = False,  # Whether to use Control Barrier Function (CBF)
+        safety_filter_type: str = "cbf_qp",  # {"cbf_qp", "rode"} when is_using_cbf is True
         is_using_centralized_cbf: bool = False,  # Whether to use centralized solving for CBF-constrained MARL
         experiment_type: str = "simulation",  # One of {"simulation", "lab"}. If you only use simulation, you do not need to worry about "lab".
         is_obs_steering: bool = False,  # Whether to observe the steering angle of other agents
@@ -1211,6 +1212,7 @@ class Parameters:
         self.communication_noise_level = communication_noise_level
 
         self.is_using_cbf = is_using_cbf
+        self.safety_filter_type = safety_filter_type
         self.is_using_centralized_cbf = is_using_centralized_cbf
 
         self.experiment_type = experiment_type

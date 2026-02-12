@@ -41,6 +41,7 @@ class CBF_MARL_Evaluation:
         path: str,
         n_agents: int = 1,
         is_using_cbf: bool = True,
+        safety_filter_type: str = "cbf_qp",
         scenario_type: str = "CPM_entire",
         random_seed=0,
         n_circles_approximate_vehicle: int = 3,
@@ -90,6 +91,7 @@ class CBF_MARL_Evaluation:
 
             # Parameter settings for CBF-constrained MARL
             parameters.is_using_cbf = is_using_cbf
+            parameters.safety_filter_type = safety_filter_type
             parameters.is_using_prioritized_marl = (
                 True  # Use priority-based solving strategy
             )
@@ -99,22 +101,29 @@ class CBF_MARL_Evaluation:
             self.parameters = parameters
 
         # Specify file names
+        filter_tag = "cbf"
         if self.parameters.is_using_cbf:
+            if self.parameters.safety_filter_type:
+                filter_tag = (
+                    "cbf"
+                    if self.parameters.safety_filter_type.lower() == "cbf_qp"
+                    else self.parameters.safety_filter_type.lower()
+                )
             self.out_td_path = os.path.join(
                 self.path,
-                f"out_td_rl_cbf_seed_scenario_{parameters.scenario_type}_{self.parameters.random_seed}_circles_{self.parameters.n_circles_approximate_vehicle}.pth",
+                f"out_td_rl_{filter_tag}_seed_scenario_{parameters.scenario_type}_{self.parameters.random_seed}_circles_{self.parameters.n_circles_approximate_vehicle}.pth",
             )
             self.performance_metric_path = os.path.join(
                 self.path,
-                f"peformance_metric_rl_cbf_seed_scenario_{parameters.scenario_type}_{self.parameters.random_seed}_circles_{self.parameters.n_circles_approximate_vehicle}.json",
+                f"peformance_metric_rl_{filter_tag}_seed_scenario_{parameters.scenario_type}_{self.parameters.random_seed}_circles_{self.parameters.n_circles_approximate_vehicle}.json",
             )
             self.video_path = os.path.join(
                 self.path,
-                f"video_rl_cbf_seed_scenario_{parameters.scenario_type}_{self.parameters.random_seed}_circles_{self.parameters.n_circles_approximate_vehicle}",
+                f"video_rl_{filter_tag}_seed_scenario_{parameters.scenario_type}_{self.parameters.random_seed}_circles_{self.parameters.n_circles_approximate_vehicle}",
             )
             self.fig_footprints_path = os.path.join(
                 self.path,
-                f"fig_footprints_rl_cbf_seed_scenario_{parameters.scenario_type}_{self.parameters.random_seed}_circles_{self.parameters.n_circles_approximate_vehicle}.pdf",
+                f"fig_footprints_rl_{filter_tag}_seed_scenario_{parameters.scenario_type}_{self.parameters.random_seed}_circles_{self.parameters.n_circles_approximate_vehicle}.pdf",
             )
         else:
             self.out_td_path = os.path.join(
@@ -509,9 +518,16 @@ class CBF_MARL_Evaluation:
                 loc=legend_loc,
             )
 
+        filter_tag = "cbf"
+        if self.parameters.safety_filter_type:
+            filter_tag = (
+                "cbf"
+                if self.parameters.safety_filter_type.lower() == "cbf_qp"
+                else self.parameters.safety_filter_type.lower()
+            )
         fig_name = os.path.join(
             self.path,
-            f"fig_cbf_action_rl_cbf_seed_scenario_{self.parameters.scenario_type}_{self.parameters.random_seed}_circles_{self.parameters.n_circles_approximate_vehicle}_step_{step}.pdf",
+            f"fig_cbf_action_rl_{filter_tag}_seed_scenario_{self.parameters.scenario_type}_{self.parameters.random_seed}_circles_{self.parameters.n_circles_approximate_vehicle}_step_{step}.pdf",
         )
         fig.savefig(fig_name, format="pdf", dpi=450)
         print(f"Figure saved as {fig_name}")
@@ -545,6 +561,7 @@ class CBF_MARL_Evaluation:
 def run_simulations(
     policy_path,
     is_using_cbfs,
+    safety_filter_type,
     random_seeds,
     n_circles_approximate_vehicle_list,
     scenario_types,
@@ -600,6 +617,7 @@ def run_simulations(
                         path=policy_path,
                         n_agents=1,
                         is_using_cbf=is_using_cbf,
+                        safety_filter_type=safety_filter_type,
                         scenario_type=scenario_type,
                         random_seed=random_seed,
                         n_circles_approximate_vehicle=n_circles_approximate_vehicle,
@@ -855,7 +873,13 @@ def plot_computation_time(
     plt.show()
 
 
-def plot_actions(scenario_type="CPM_entire", steps=None, path=None, show_legend=True):
+def plot_actions(
+    scenario_type="CPM_entire",
+    steps=None,
+    path=None,
+    show_legend=True,
+    safety_filter_type="cbf_qp",
+):
     """
     Visualize the actions of agents in a scenario.
     Args:
@@ -866,6 +890,7 @@ def plot_actions(scenario_type="CPM_entire", steps=None, path=None, show_legend=
         path=path if path else "checkpoints/itsc25/undertrained_policy_1",
         n_agents=1,
         is_using_cbf=True,
+        safety_filter_type=safety_filter_type,
         scenario_type=scenario_type if scenario_type else "CPM_entire",
         random_seed=1,
         n_circles_approximate_vehicle=3,
@@ -894,12 +919,13 @@ def plot_actions(scenario_type="CPM_entire", steps=None, path=None, show_legend=
 if __name__ == "__main__":
     policy_path = "checkpoints/itsc25"
     is_load_out_td = False
+    safety_filter_type = "cbf_qp"  # or "rode"
 
     print("What do you want to evaluate?")
     print("1. Computationally efficiency")
     print("2. Safety")
-    user_choice = int(input("Enter your choice: "))
-    if user_choice == 1:
+    user_choice = input("Enter your choice: ").strip().lower()
+    if "1" in user_choice or "efficiency" in user_choice:
         is_using_cbfs = [True]
         random_seeds = [1]
         n_circles_approximate_vehicle_list = [1, 2, 3, 4, 5]
@@ -916,6 +942,7 @@ if __name__ == "__main__":
         ) = run_simulations(
             policy_path,
             is_using_cbfs,
+            safety_filter_type,
             random_seeds,
             n_circles_approximate_vehicle_list,
             scenario_types,
@@ -940,7 +967,7 @@ if __name__ == "__main__":
             fig_path,
         )
 
-    elif user_choice == 2:
+    elif "2" in user_choice or "safety" in user_choice:
         is_using_cbfs = [True, False]
         random_seeds = [
             1
@@ -962,6 +989,7 @@ if __name__ == "__main__":
         ) = run_simulations(
             policy_path,
             is_using_cbfs,
+            safety_filter_type,
             random_seeds,
             n_circles_approximate_vehicle_list,
             scenario_types,
@@ -999,4 +1027,5 @@ if __name__ == "__main__":
                     steps=None,
                     path=policy_path,
                     show_legend=False,
+                    safety_filter_type=safety_filter_type,
                 )

@@ -51,6 +51,7 @@ from sigmarl.helper_training import (
 from sigmarl.scenarios.road_traffic import ScenarioRoadTraffic
 
 from sigmarl.cbf_qp import CBFQP
+from sigmarl.rode import RODEFilter
 
 
 class MAPPOCAVs:
@@ -530,15 +531,25 @@ class MAPPOCAVs:
         cprint(f"[INFO] Training duration: {training_duration:.2f} hours.", "blue")
 
     def _setup_cbf_qp_controller(self, env):
-        """Set up the cbf_qp_controller if cbf constrained MARL is enabled."""
+        """Set up the safety filter controller if CBF constrained MARL is enabled."""
         if (
             self.parameters.is_using_cbf
             and not self.parameters.is_using_centralized_cbf
         ):
+            filter_type = (self.parameters.safety_filter_type or "cbf_qp").lower()
+            if filter_type == "cbf_qp":
+                controller_cls = CBFQP
+            elif filter_type == "rode":
+                controller_cls = RODEFilter
+            else:
+                raise ValueError(
+                    f"Unknown safety_filter_type '{self.parameters.safety_filter_type}'. "
+                    "Supported: {'cbf_qp', 'rode'}."
+                )
             # Each agent in each environment has one CBF-based controller
             cbf_controllers = [
                 [
-                    CBFQP(env=env, env_idx=env_idx, agent_idx=agent_idx)
+                    controller_cls(env=env, env_idx=env_idx, agent_idx=agent_idx)
                     for agent_idx in range(self.parameters.n_agents)
                 ]
                 for env_idx in range(self.parameters.num_vmas_envs)
