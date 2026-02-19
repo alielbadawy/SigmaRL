@@ -60,6 +60,7 @@ from sigmarl.map_manager import MapManager
 from sigmarl.constants import SCENARIOS, AGENTS
 
 from sigmarl.pseudo_distance import PseudoDistance
+from sigmarl.euclidean_distance import EuclideanDistance
 
 
 class ScenarioRoadTraffic(BaseScenario):
@@ -399,11 +400,21 @@ class ScenarioRoadTraffic(BaseScenario):
             "viewer_zoom"
         ]  # Increase to zoom out
 
-        # Initialize pseudo distance information for the map
+        # Initialize distance information for the map
         if self.parameters.is_using_cbf:
-            self.map_pseudo_distance = PseudoDistance(
-                scenario_type=self.parameters.scenario_type, map=self.map
-            )
+            distance_method = getattr(self.parameters, "distance_method", "pseudo")
+            if distance_method == "euclidean":
+                self.map_pseudo_distance = EuclideanDistance(
+                    scenario_type=self.parameters.scenario_type, map=self.map
+                )
+            elif distance_method == "pseudo":
+                self.map_pseudo_distance = PseudoDistance(
+                    scenario_type=self.parameters.scenario_type, map=self.map
+                )
+            else:
+                raise ValueError(
+                    f"Unknown distance_method '{distance_method}'. Expected 'pseudo' or 'euclidean'."
+                )
 
         # Determine the maximum number of points on the reference path
         if "CPM_mixed" in self.parameters.scenario_type:

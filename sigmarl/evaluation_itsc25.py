@@ -45,6 +45,7 @@ class CBF_MARL_Evaluation:
         random_seed=0,
         n_circles_approximate_vehicle: int = 3,
         is_load_out_td: bool = False,
+        distance_method: str = "pseudo", # or pseudo or euclidean
         obs_noise_level=None,
     ):
         self.path = path
@@ -95,6 +96,8 @@ class CBF_MARL_Evaluation:
             )
             parameters.prioritization_method = "random"
             parameters.is_using_centralized_cbf = False
+            parameters.distance_method = distance_method
+            parameters.is_using_pseudo_distance = distance_method == "pseudo"
 
             self.parameters = parameters
 
@@ -240,6 +243,7 @@ class CBF_MARL_Evaluation:
 
         # Create structured dictionary
         data = {
+            "distance_method": self.parameters.distance_method,
             "collision": {
                 "a2a_count": collision_a2a_count.item(),
                 "a2a_rate": round(collision_rate_a2a.item(), 4),
@@ -549,6 +553,7 @@ def run_simulations(
     n_circles_approximate_vehicle_list,
     scenario_types,
     is_load_out_td,
+    distance_method="pseudo",
 ):
 
     mean_computation_time_rl_list = np.zeros(
@@ -604,6 +609,7 @@ def run_simulations(
                         random_seed=random_seed,
                         n_circles_approximate_vehicle=n_circles_approximate_vehicle,
                         is_load_out_td=is_load_out_td,
+                        distance_method=distance_method,
                         obs_noise_level=0.0,
                     )
                     evaluation.evaluate()
@@ -855,7 +861,13 @@ def plot_computation_time(
     plt.show()
 
 
-def plot_actions(scenario_type="CPM_entire", steps=None, path=None, show_legend=True):
+def plot_actions(
+    scenario_type="CPM_entire",
+    steps=None,
+    path=None,
+    show_legend=True,
+    distance_method="euclidean",
+):
     """
     Visualize the actions of agents in a scenario.
     Args:
@@ -870,6 +882,7 @@ def plot_actions(scenario_type="CPM_entire", steps=None, path=None, show_legend=
         random_seed=1,
         n_circles_approximate_vehicle=3,
         is_load_out_td=True,
+        distance_method=distance_method,
         obs_noise_level=0.0,
     )
     evaluation.evaluate()
@@ -894,6 +907,7 @@ def plot_actions(scenario_type="CPM_entire", steps=None, path=None, show_legend=
 if __name__ == "__main__":
     policy_path = "checkpoints/itsc25"
     is_load_out_td = False
+    distance_method = "pseudo"  # "pseudo" or "euclidean"
 
     print("What do you want to evaluate?")
     print("1. Computationally efficiency")
@@ -920,6 +934,7 @@ if __name__ == "__main__":
             n_circles_approximate_vehicle_list,
             scenario_types,
             is_load_out_td,
+            distance_method=distance_method,
         )
 
         fig_path = os.path.join(policy_path, "fig_computation_time.pdf")
@@ -966,6 +981,7 @@ if __name__ == "__main__":
             n_circles_approximate_vehicle_list,
             scenario_types,
             is_load_out_td,
+            distance_method=distance_method,
         )
 
         print(f"Collision count with safety filter: \n {collision_count_rl_cbf}")
@@ -999,4 +1015,5 @@ if __name__ == "__main__":
                     steps=None,
                     path=policy_path,
                     show_legend=False,
+                    distance_method=distance_method,
                 )
