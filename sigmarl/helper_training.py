@@ -1130,7 +1130,7 @@ class Parameters:
         ref_path_idx: int = None,  # Specify the index of the predefined reference paths that should be used when initializing/resetting agents. Leave empty to use a randomly selected ones.
         random_seed: int = 0,  # Random seed,
         is_using_pseudo_distance: bool = False,  # Whether to use pseudo distance
-        distance_method: str = "pseudo",  # {"pseudo", "euclidean"}
+        distance_method: str = "euclidean",  # {"pseudo", "euclidean"}
         n_circles_approximate_vehicle: int = 3,  # Number of circles to approximate the vehicle shape
         lane_width=0.3,  # For custom scenarios only
         reset_agent_fixed_duration: int = 0,  # Reset agents after fixed duration in seconds. Set to 0 if not used.

@@ -907,7 +907,7 @@ def plot_actions(
 if __name__ == "__main__":
     policy_path = "checkpoints/itsc25"
     is_load_out_td = False
-    distance_method = "pseudo"  # "pseudo" or "euclidean"
+    distance_method = "euclidean"  # "pseudo" or "euclidean"
 
     print("What do you want to evaluate?")
     print("1. Computationally efficiency")
