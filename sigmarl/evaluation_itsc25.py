@@ -866,7 +866,7 @@ def plot_actions(
     steps=None,
     path=None,
     show_legend=True,
-    distance_method="euclidean",
+    distance_method="pseudo",
 ):
     """
     Visualize the actions of agents in a scenario.
@@ -907,7 +907,7 @@ def plot_actions(
 if __name__ == "__main__":
     policy_path = "checkpoints/itsc25"
     is_load_out_td = False
-    distance_method = "euclidean"  # "pseudo" or "euclidean"
+    distance_method = "pseudo"  # "pseudo" or "euclidean"
 
     print("What do you want to evaluate?")
     print("1. Computationally efficiency")
@@ -919,6 +919,7 @@ if __name__ == "__main__":
         n_circles_approximate_vehicle_list = [1, 2, 3, 4, 5]
         scenario_types = [
             "CPM_entire",
+            "test",
         ]
 
         (
@@ -962,10 +963,11 @@ if __name__ == "__main__":
         ]  # Add more random seeds if needed. In our paper, we use [1, 2, 3, 4, 5].
         n_circles_approximate_vehicle_list = [3]
         scenario_types = [
-            "CPM_entire",
-            "interchange_3",
-            "intersection_4",
-            "intersection_6",
+            #"CPM_entire",
+            # "interchange_3",
+            # "intersection_4",
+            # "intersection_6",
+            "test",
         ]
 
         (
@@ -1004,10 +1006,11 @@ if __name__ == "__main__":
         )
         if user_choice == 1:
             scenario_types = [
-                "CPM_entire",
-                "interchange_3",
-                "intersection_4",
-                "intersection_6",
+                # "CPM_entire",
+                # "interchange_3",
+                # "intersection_4",
+                # "intersection_6",
+                "test",
             ]
             for scenario_type in scenario_types:
                 plot_actions(

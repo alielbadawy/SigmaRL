@@ -59,7 +59,7 @@ SCENARIOS = {
         "figsize_x": 3.0,
         "viewer_zoom": 1.25,  # For VMAS render
         "lane_width": 0.30,  # [m] Lane width
-        "scale": 1e5,  # Scale the map
+        "scale": 1e3,  # Scale the map
     },
     "interchange_2": {
         "map_path": "interchange_2.osm",
@@ -622,6 +622,19 @@ SCENARIOS = {
         "lane_width": 0.2,  # [m] Lane width
         "scale": 1e5,  # Scale the map
     },
+    "test": {
+        "map_path": "test.osm",
+        "n_agents": 1,
+        "name": "Test Map",
+        "reference_paths_ids": [["1"]],
+        "neighboring_lanelet_ids": {
+            "1": ["1"],  # Lanelet with ID "1"
+        },
+        "figsize_x": 2.0,
+        "viewer_zoom": 1,  # For VMAS render
+        "lane_width": 2,  # [m] Lane width
+        "scale": 2e2,  # Scale the map
+    },
     "goal_reaching_1": {
         "n_agents": 1,
         "name": "",
@@ -647,7 +660,7 @@ AGENTS = {
     "l_f": 0.08,  # [m] Front wheelbase
     "l_r": 0.08,  # [m] Rear wheelbase
     "l_wb": 0.16,  # [m] Wheelbase
-    "max_speed": 1.0,  # [m/s]
+    "max_speed": 0.5,  # [m/s]
     "min_speed": -0.5,  # [m/s]
     "max_speed_achievable": 1.0,  # [m/s]
     "max_steering": math.pi / 4,  # [radian]

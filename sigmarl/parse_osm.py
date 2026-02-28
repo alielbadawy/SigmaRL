@@ -204,8 +204,10 @@ class ParseOSM(ParseMapBase):
         for ref_path_ids in self._reference_paths_ids:
             center_line_points = []
 
-            # Check if the reference path is a loop
-            is_loop = len(ref_path_ids) > 1 and ref_path_ids[0] == ref_path_ids[-1]
+            # Check if the reference path is a loop (by IDs)
+            is_loop_by_ids = (
+                len(ref_path_ids) > 1 and ref_path_ids[0] == ref_path_ids[-1]
+            )
 
             for path_idx in range(len(ref_path_ids)):
                 way_id = str(ref_path_ids[path_idx])
@@ -224,8 +226,19 @@ class ParseOSM(ParseMapBase):
 
                 center_line_points.extend(nodes_to_add)
 
-            if is_loop and center_line_points:
-                # Delete the last node since it overlaps with the first node in case of a loop-shaped reference path
+            # Check if the reference path is a loop (by points)
+            if center_line_points:
+                is_loop_by_points = (
+                    (center_line_points[0] - center_line_points[-1]).norm().item()
+                    <= 1e-4
+                )
+            else:
+                is_loop_by_points = False
+
+            is_loop = is_loop_by_ids or is_loop_by_points
+
+            if is_loop_by_ids and center_line_points:
+                # Delete the last node since it overlaps with the first node when loops are encoded by IDs
                 center_line_points.pop()
 
             if center_line_points:

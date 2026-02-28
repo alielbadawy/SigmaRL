@@ -13,7 +13,7 @@ class EuclideanDistance:
     Class for calculating Euclidean distance with soft-min over polyline segments.
     """
 
-    def __init__(self, scenario_type: str, map: MapManager, kappa: float = 20.0):
+    def __init__(self, scenario_type: str, map: MapManager, kappa: float = 25):
         self.scenario_type = scenario_type
         self.map = map
         self.kappa = float(kappa)

@@ -1,0 +1,208 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version="0.6" generator="JOSM">
+  <node id="-101931" action="modify" visible="true" lat="-0.01049437371" lon="-0.04742713949" />
+  <node id="-101933" action="modify" visible="true" lat="0.00555372953" lon="-0.0212716117" />
+  <node id="-102383" action="modify" visible="true" lat="0.00531551988" lon="-0.04754473454" />
+  <node id="-102406" action="modify" visible="true" lat="-0.01082377011" lon="-0.04721998797" />
+  <node id="-102564" action="modify" visible="true" lat="-0.01069303046" lon="-0.02136901161" />
+  <node id="-102566" action="modify" visible="true" lat="-0.01036155565" lon="-0.02116520241" />
+  <node id="-102568" action="modify" visible="true" lat="-0.01002501906" lon="-0.02096986461" />
+  <node id="-102570" action="modify" visible="true" lat="-0.00968363712" lon="-0.02078312386" />
+  <node id="-102572" action="modify" visible="true" lat="-0.00933762941" lon="-0.02060510025" />
+  <node id="-102574" action="modify" visible="true" lat="-0.00898721848" lon="-0.02043590829" />
+  <node id="-102576" action="modify" visible="true" lat="-0.0086326297" lon="-0.0202756568" />
+  <node id="-102578" action="modify" visible="true" lat="-0.00827409115" lon="-0.02012444886" />
+  <node id="-102580" action="modify" visible="true" lat="-0.00791183342" lon="-0.01998238171" />
+  <node id="-102582" action="modify" visible="true" lat="-0.0075460895" lon="-0.01984954674" />
+  <node id="-102584" action="modify" visible="true" lat="-0.00717709465" lon="-0.01972602937" />
+  <node id="-102586" action="modify" visible="true" lat="-0.0068050862" lon="-0.01961190905" />
+  <node id="-102588" action="modify" visible="true" lat="-0.0064303034" lon="-0.01950725919" />
+  <node id="-102590" action="modify" visible="true" lat="-0.00605298731" lon="-0.01941214708" />
+  <node id="-102592" action="modify" visible="true" lat="-0.00567338062" lon="-0.01932663391" />
+  <node id="-102594" action="modify" visible="true" lat="-0.00529172749" lon="-0.01925077468" />
+  <node id="-102596" action="modify" visible="true" lat="-0.00490827337" lon="-0.01918461818" />
+  <node id="-102598" action="modify" visible="true" lat="-0.00452326491" lon="-0.01912820695" />
+  <node id="-102600" action="modify" visible="true" lat="-0.00413694974" lon="-0.01908157728" />
+  <node id="-102602" action="modify" visible="true" lat="-0.00374957632" lon="-0.01904475916" />
+  <node id="-102604" action="modify" visible="true" lat="-0.0033613938" lon="-0.01901777628" />
+  <node id="-102606" action="modify" visible="true" lat="-0.00297265186" lon="-0.01900064598" />
+  <node id="-102608" action="modify" visible="true" lat="-0.00258360054" lon="-0.01899337928" />
+  <node id="-102610" action="modify" visible="true" lat="-0.00219449005" lon="-0.01899598087" />
+  <node id="-102612" action="modify" visible="true" lat="-0.00180557066" lon="-0.01900844906" />
+  <node id="-102614" action="modify" visible="true" lat="-0.00141709254" lon="-0.01903077584" />
+  <node id="-102616" action="modify" visible="true" lat="-0.00102930552" lon="-0.01906294684" />
+  <node id="-102618" action="modify" visible="true" lat="-0.00064245904" lon="-0.01910494137" />
+  <node id="-102620" action="modify" visible="true" lat="-0.0002568019" lon="-0.01915673243" />
+  <node id="-102622" action="modify" visible="true" lat="0.00012741784" lon="-0.01921828671" />
+  <node id="-102624" action="modify" visible="true" lat="0.00050995308" lon="-0.0192895646" />
+  <node id="-102626" action="modify" visible="true" lat="0.00089055775" lon="-0.01937052028" />
+  <node id="-102628" action="modify" visible="true" lat="0.00126898708" lon="-0.01946110166" />
+  <node id="-102630" action="modify" visible="true" lat="0.00164499766" lon="-0.01956125049" />
+  <node id="-102632" action="modify" visible="true" lat="0.00201834764" lon="-0.01967090236" />
+  <node id="-102634" action="modify" visible="true" lat="0.0023887969" lon="-0.01978998673" />
+  <node id="-102636" action="modify" visible="true" lat="0.00275610717" lon="-0.01991842702" />
+  <node id="-102638" action="modify" visible="true" lat="0.0031200422" lon="-0.02005614062" />
+  <node id="-102640" action="modify" visible="true" lat="0.00348036792" lon="-0.02020303894" />
+  <node id="-102642" action="modify" visible="true" lat="0.00383685256" lon="-0.02035902752" />
+  <node id="-102644" action="modify" visible="true" lat="0.00418926686" lon="-0.02052400601" />
+  <node id="-102646" action="modify" visible="true" lat="0.00453738414" lon="-0.02069786832" />
+  <node id="-102648" action="modify" visible="true" lat="0.0048809805" lon="-0.0208805026" />
+  <node id="-102650" action="modify" visible="true" lat="0.00521983495" lon="-0.02107179141" />
+  <node id="-102652" action="modify" visible="true" lat="0.00588268823" lon="-0.02147999045" />
+  <node id="-102654" action="modify" visible="true" lat="0.00620625285" lon="-0.02169665025" />
+  <node id="-102656" action="modify" visible="true" lat="0.00652421497" lon="-0.02192145155" />
+  <node id="-102658" action="modify" visible="true" lat="0.00683636978" lon="-0.02215424954" />
+  <node id="-102660" action="modify" visible="true" lat="0.00714251622" lon="-0.02239489428" />
+  <node id="-102800" action="modify" visible="true" lat="0.00722880692" lon="-0.04620758708" />
+  <node id="-102802" action="modify" visible="true" lat="0.00692441256" lon="-0.04645044425" />
+  <node id="-102804" action="modify" visible="true" lat="0.00661395312" lon="-0.04668549843" />
+  <node id="-102806" action="modify" visible="true" lat="0.00629762857" lon="-0.04691259821" />
+  <node id="-102808" action="modify" visible="true" lat="0.00597564266" lon="-0.04713159731" />
+  <node id="-102810" action="modify" visible="true" lat="0.0056482028" lon="-0.04734235467" />
+  <node id="-102812" action="modify" visible="true" lat="0.004980556" lon="-0.04773707478" />
+  <node id="-102814" action="modify" visible="true" lat="0.00464085656" lon="-0.04792092217" />
+  <node id="-102816" action="modify" visible="true" lat="0.00429663686" lon="-0.0480961602" />
+  <node id="-102818" action="modify" visible="true" lat="0.00394811504" lon="-0.0482626778" />
+  <node id="-102820" action="modify" visible="true" lat="0.00359551199" lon="-0.04842036945" />
+  <node id="-102822" action="modify" visible="true" lat="0.00323905117" lon="-0.04856913521" />
+  <node id="-102824" action="modify" visible="true" lat="0.00287895848" lon="-0.04870888079" />
+  <node id="-102826" action="modify" visible="true" lat="0.00251546215" lon="-0.04883951764" />
+  <node id="-102828" action="modify" visible="true" lat="0.00214879253" lon="-0.04896096295" />
+  <node id="-102830" action="modify" visible="true" lat="0.00177918202" lon="-0.04907313976" />
+  <node id="-102832" action="modify" visible="true" lat="0.00140686485" lon="-0.04917597699" />
+  <node id="-102834" action="modify" visible="true" lat="0.00103207698" lon="-0.04926940945" />
+  <node id="-102836" action="modify" visible="true" lat="0.00065505594" lon="-0.04935337793" />
+  <node id="-102838" action="modify" visible="true" lat="0.00027604066" lon="-0.04942782921" />
+  <node id="-102840" action="modify" visible="true" lat="-0.00010472864" lon="-0.04949271612" />
+  <node id="-102842" action="modify" visible="true" lat="-0.00048701065" lon="-0.04954799752" />
+  <node id="-102844" action="modify" visible="true" lat="-0.0008705631" lon="-0.04959363839" />
+  <node id="-102846" action="modify" visible="true" lat="-0.00125514291" lon="-0.0496296098" />
+  <node id="-102848" action="modify" visible="true" lat="-0.00164050634" lon="-0.04965588895" />
+  <node id="-102850" action="modify" visible="true" lat="-0.00202640917" lon="-0.04967245918" />
+  <node id="-102852" action="modify" visible="true" lat="-0.00241260684" lon="-0.04967931" />
+  <node id="-102854" action="modify" visible="true" lat="-0.00279885458" lon="-0.04967643707" />
+  <node id="-102856" action="modify" visible="true" lat="-0.00318490761" lon="-0.04966384219" />
+  <node id="-102858" action="modify" visible="true" lat="-0.00357052126" lon="-0.04964153337" />
+  <node id="-102860" action="modify" visible="true" lat="-0.00395545114" lon="-0.04960952472" />
+  <node id="-102862" action="modify" visible="true" lat="-0.00433945331" lon="-0.04956783655" />
+  <node id="-102864" action="modify" visible="true" lat="-0.0047222844" lon="-0.04951649527" />
+  <node id="-102866" action="modify" visible="true" lat="-0.00510370178" lon="-0.04945553342" />
+  <node id="-102868" action="modify" visible="true" lat="-0.00548346374" lon="-0.04938498963" />
+  <node id="-102870" action="modify" visible="true" lat="-0.00586132959" lon="-0.04930490861" />
+  <node id="-102872" action="modify" visible="true" lat="-0.00623705986" lon="-0.04921534112" />
+  <node id="-102874" action="modify" visible="true" lat="-0.00661041642" lon="-0.04911634391" />
+  <node id="-102876" action="modify" visible="true" lat="-0.00698116265" lon="-0.04900797973" />
+  <node id="-102878" action="modify" visible="true" lat="-0.00734906361" lon="-0.04889031726" />
+  <node id="-102880" action="modify" visible="true" lat="-0.00771388611" lon="-0.04876343105" />
+  <node id="-102882" action="modify" visible="true" lat="-0.00807539896" lon="-0.04862740154" />
+  <node id="-102884" action="modify" visible="true" lat="-0.00843337304" lon="-0.04848231493" />
+  <node id="-102886" action="modify" visible="true" lat="-0.00878758149" lon="-0.04832826317" />
+  <node id="-102888" action="modify" visible="true" lat="-0.00913779981" lon="-0.04816534389" />
+  <node id="-102890" action="modify" visible="true" lat="-0.00948380606" lon="-0.04799366033" />
+  <node id="-102892" action="modify" visible="true" lat="-0.00982538096" lon="-0.04781332132" />
+  <node id="-102894" action="modify" visible="true" lat="-0.01016230801" lon="-0.04762444114" />
+  <way id="-102024" action="modify" visible="true">
+    <nd ref="-101931" />
+    <nd ref="-102406" />
+    <nd ref="-102564" />
+    <nd ref="-102566" />
+    <nd ref="-102568" />
+    <nd ref="-102570" />
+    <nd ref="-102572" />
+    <nd ref="-102574" />
+    <nd ref="-102576" />
+    <nd ref="-102578" />
+    <nd ref="-102580" />
+    <nd ref="-102582" />
+    <nd ref="-102584" />
+    <nd ref="-102586" />
+    <nd ref="-102588" />
+    <nd ref="-102590" />
+    <nd ref="-102592" />
+    <nd ref="-102594" />
+    <nd ref="-102596" />
+    <nd ref="-102598" />
+    <nd ref="-102600" />
+    <nd ref="-102602" />
+    <nd ref="-102604" />
+    <nd ref="-102606" />
+    <nd ref="-102608" />
+    <nd ref="-102610" />
+    <nd ref="-102612" />
+    <nd ref="-102614" />
+    <nd ref="-102616" />
+    <nd ref="-102618" />
+    <nd ref="-102620" />
+    <nd ref="-102622" />
+    <nd ref="-102624" />
+    <nd ref="-102626" />
+    <nd ref="-102628" />
+    <nd ref="-102630" />
+    <nd ref="-102632" />
+    <nd ref="-102634" />
+    <nd ref="-102636" />
+    <nd ref="-102638" />
+    <nd ref="-102640" />
+    <nd ref="-102642" />
+    <nd ref="-102644" />
+    <nd ref="-102646" />
+    <nd ref="-102648" />
+    <nd ref="-102650" />
+    <nd ref="-101933" />
+    <nd ref="-102652" />
+    <nd ref="-102654" />
+    <nd ref="-102656" />
+    <nd ref="-102658" />
+    <nd ref="-102660" />
+    <nd ref="-102800" />
+    <nd ref="-102802" />
+    <nd ref="-102804" />
+    <nd ref="-102806" />
+    <nd ref="-102808" />
+    <nd ref="-102810" />
+    <nd ref="-102383" />
+    <nd ref="-102812" />
+    <nd ref="-102814" />
+    <nd ref="-102816" />
+    <nd ref="-102818" />
+    <nd ref="-102820" />
+    <nd ref="-102822" />
+    <nd ref="-102824" />
+    <nd ref="-102826" />
+    <nd ref="-102828" />
+    <nd ref="-102830" />
+    <nd ref="-102832" />
+    <nd ref="-102834" />
+    <nd ref="-102836" />
+    <nd ref="-102838" />
+    <nd ref="-102840" />
+    <nd ref="-102842" />
+    <nd ref="-102844" />
+    <nd ref="-102846" />
+    <nd ref="-102848" />
+    <nd ref="-102850" />
+    <nd ref="-102852" />
+    <nd ref="-102854" />
+    <nd ref="-102856" />
+    <nd ref="-102858" />
+    <nd ref="-102860" />
+    <nd ref="-102862" />
+    <nd ref="-102864" />
+    <nd ref="-102866" />
+    <nd ref="-102868" />
+    <nd ref="-102870" />
+    <nd ref="-102872" />
+    <nd ref="-102874" />
+    <nd ref="-102876" />
+    <nd ref="-102878" />
+    <nd ref="-102880" />
+    <nd ref="-102882" />
+    <nd ref="-102884" />
+    <nd ref="-102886" />
+    <nd ref="-102888" />
+    <nd ref="-102890" />
+    <nd ref="-102892" />
+    <nd ref="-102894" />
+    <nd ref="-101931" />
+  <tag k="highway" v="service" /><tag k="lanes" v="1" /></way>
+</osm>
