@@ -633,7 +633,7 @@ SCENARIOS = {
         "figsize_x": 2.0,
         "viewer_zoom": 1,  # For VMAS render
         "lane_width": 2,  # [m] Lane width
-        "scale": 2e2,  # Scale the map
+        "scale": 1.8e2,  # Scale the map
     },
     "goal_reaching_1": {
         "n_agents": 1,

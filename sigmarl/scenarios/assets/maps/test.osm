@@ -101,9 +101,12 @@
   <node id="-102890" action="modify" visible="true" lat="-0.00948380606" lon="-0.04799366033" />
   <node id="-102892" action="modify" visible="true" lat="-0.00982538096" lon="-0.04781332132" />
   <node id="-102894" action="modify" visible="true" lat="-0.01016230801" lon="-0.04762444114" />
+  <node id="-103580" action="modify" visible="true" lat="0.00797257058" lon="-0.03436058208" />
+  <node id="-103589" action="modify" visible="true" lat="-0.01217212709" lon="-0.03413602571" />
   <way id="-102024" action="modify" visible="true">
     <nd ref="-101931" />
     <nd ref="-102406" />
+    <nd ref="-103589" />
     <nd ref="-102564" />
     <nd ref="-102566" />
     <nd ref="-102568" />
@@ -154,6 +157,7 @@
     <nd ref="-102656" />
     <nd ref="-102658" />
     <nd ref="-102660" />
+    <nd ref="-103580" />
     <nd ref="-102800" />
     <nd ref="-102802" />
     <nd ref="-102804" />
