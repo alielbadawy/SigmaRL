@@ -3,6 +3,8 @@
 # This source code is licensed under the MIT license found in the
 # LICENSE file in the root directory of this source tree.
 
+from typing import Optional, Tuple, Union
+
 from matplotlib.patches import PathPatch
 import torch
 
@@ -35,14 +37,19 @@ class PseudoDistance:
     Class for calculating pseudo distance.
     """
 
-    def __init__(self, scenario_type, map: MapManager):
+    def __init__(self, scenario_type, map: Optional[MapManager] = None):
         # Initialize scenario map
         self.scenario_type: str = scenario_type
-        self.lane_width = SCENARIOS[scenario_type]["lane_width"]
+        if scenario_type in SCENARIOS:
+            self.lane_width = SCENARIOS[scenario_type]["lane_width"]
+        else:
+            self.lane_width = 1.0
 
-        # Prepare for distance calculation
-        self.initialize_map(map)
-        self.prepare_for_calculation()
+        # Prepare for distance calculation only when map is available
+        self.map = map
+        if map is not None:
+            self.initialize_map(map)
+            self.prepare_for_calculation()
 
     def initialize_map(self, map: MapManager):
         self.map = map
@@ -339,10 +346,9 @@ class PseudoDistance:
         # Get the magnitude and direction of the pseudo distance vector
         direction = torch.atan2(n_lambda[:, :, 1], n_lambda[:, :, 0])
         pseudo_distance = torch.norm(n_lambda, dim=-1).unsqueeze(-1)
-
         return (
-            pseudo_distance.to(torch.float16),
-            direction.to(torch.float16),
+            pseudo_distance.to(torch.float32),
+            direction.to(torch.float32),
             lambda_factor,
         )
 
@@ -413,10 +419,10 @@ class PseudoDistance:
         large_number = 1000
         mask = (proj_factor[:, :, 0] >= 0) & (proj_factor[:, :, 0] < 1)
         mask = mask.unsqueeze(-1)
-        inf_tensor = torch.full_like(pseudo_distance, large_number)
+        large_tensor = torch.full_like(pseudo_distance, large_number)
 
-        # Replace invalid distances with a large value
-        pseudo_distance = torch.where(mask, pseudo_distance, inf_tensor)
+        # Replace invalid distances with a large value to keep min stable
+        pseudo_distance = torch.where(mask, pseudo_distance, large_tensor)
         pseudo_distance = pseudo_distance.squeeze(-1)
 
         # Get the minimum pseudo distance and its corresponding direction
@@ -424,6 +430,15 @@ class PseudoDistance:
         direction = torch.gather(
             direction, dim=1, index=idx.unsqueeze(-1).expand(-1, direction.shape[1])
         ).squeeze(1)[:, 0]
+
+        # If no valid segment exists for a point, return NaN for distance and direction
+        valid_any = mask.squeeze(-1).any(dim=1)
+        pseudo_distance = torch.where(
+            valid_any, pseudo_distance, torch.full_like(pseudo_distance, float("nan"))
+        )
+        direction = torch.where(
+            valid_any, direction, torch.full_like(direction, float("nan"))
+        )
 
         return pseudo_distance, direction
 
@@ -446,6 +461,8 @@ class PseudoDistance:
         Returns:
             Tuple[np.ndarray, np.ndarray]: (left_distance, right_distance) with shape [(num_points,), (num_points,)]
         """
+        if self.map is None:
+            raise ValueError("map is required for get_distance()")
         # Ensure pos is a tensor with the correct shape
         pos = pos if isinstance(pos, torch.Tensor) else torch.tensor(pos)
         pos = pos.unsqueeze(1)
@@ -527,6 +544,8 @@ class PseudoDistance:
         2. distance to right boundary
         3. final distance = min(left, right)
         """
+        if self.map is None:
+            raise ValueError("map is required for visualize()")
         # Overall bounding box
         min_x, min_y = (
             self.map.parser.bounds["min_x"],
@@ -649,31 +668,155 @@ class PseudoDistance:
 
         print(f"Fig has been saved at {fig_name}")
 
+    def visualize_pseudo_distance(
+        self,
+        polyline: torch.Tensor,
+        xlim: Optional[Tuple[float, float]] = None,
+        ylim: Optional[Tuple[float, float]] = None,
+        resolution: int = 200,
+        points: Optional[Union[torch.Tensor, np.ndarray]] = None,
+        contour_linewidth: float = 1.8,
+        ax: Optional[plt.Axes] = None,
+        show: bool = True,
+    ):
+        """
+        Visualize pseudo distances as a 2D contour plot.
+
+        Args:
+            polyline (torch.Tensor): Shape [M, 2]
+            xlim (tuple): (xmin, xmax). If None, inferred from polyline.
+            ylim (tuple): (ymin, ymax). If None, inferred from polyline.
+            resolution (int): Grid resolution for each axis.
+            points (torch.Tensor or np.ndarray): Optional points to overlay, shape [N, 2].
+            ax (matplotlib.axes.Axes): Optional axis to draw on.
+            show (bool): Whether to call plt.show().
+
+        Returns:
+            (fig, ax, dist_grid): Matplotlib figure/axis and distance grid as np.ndarray.
+        """
+        if polyline.ndim != 2 or polyline.shape[1] != 2:
+            raise ValueError("polyline must have shape [M, 2]")
+
+        device = polyline.device
+        dtype = polyline.dtype
+        tangent_vector = compute_pseudo_tangent_vector(polyline)
+
+        if xlim is None or ylim is None:
+            poly_np = polyline.detach().cpu().numpy()
+            xmin, ymin = poly_np.min(axis=0)
+            xmax, ymax = poly_np.max(axis=0)
+            x_range = max(1e-6, xmax - xmin)
+            y_range = max(1e-6, ymax - ymin)
+            pad_x = 0.1 * x_range
+            pad_y = 0.1 * y_range
+            if xlim is None:
+                xlim = (float(xmin - pad_x), float(xmax + pad_x))
+            if ylim is None:
+                ylim = (float(ymin - pad_y), float(ymax + pad_y))
+
+        xs = np.linspace(xlim[0], xlim[1], resolution)
+        ys = np.linspace(ylim[0], ylim[1], resolution)
+        grid_x, grid_y = np.meshgrid(xs, ys, indexing="xy")
+        grid_points = np.stack([grid_x, grid_y], axis=-1).reshape(-1, 2)
+        grid_points_t = torch.tensor(grid_points, device=device, dtype=dtype)
+
+        with torch.no_grad():
+            dist, _ = self.get_pseudo_distance(
+                tangent_vector, polyline, grid_points_t.unsqueeze(1)
+            )
+        dist_grid = dist.reshape(resolution, resolution).cpu().numpy()
+        dist_grid = np.ma.masked_invalid(dist_grid)
+
+        if ax is None:
+            fig, ax = plt.subplots(figsize=(6, 5))
+        else:
+            fig = ax.figure
+
+        cf = ax.contourf(grid_x, grid_y, dist_grid, levels=50, cmap="viridis")
+        ax.contour(
+            grid_x,
+            grid_y,
+            dist_grid,
+            levels=15,
+            colors="black",
+            linewidths=contour_linewidth,
+            alpha=0.35,
+        )
+        fig.colorbar(cf, ax=ax, label="pseudo distance")
+
+        poly_np = polyline.detach().cpu().numpy()
+        ax.plot(poly_np[:, 0], poly_np[:, 1], color="white", linewidth=3.5)
+        ax.scatter(poly_np[:, 0], poly_np[:, 1], color="white", s=8)
+
+        if points is not None:
+            if isinstance(points, torch.Tensor):
+                pts_np = points.detach().cpu().numpy()
+            else:
+                pts_np = np.asarray(points)
+            ax.scatter(pts_np[:, 0], pts_np[:, 1], color="red", s=20)
+
+        ax.set_aspect("equal", adjustable="box")
+        ax.set_xlim(xlim)
+        ax.set_ylim(ylim)
+        ax.set_xlabel("x")
+        ax.set_ylabel("y")
+        ax.set_title("Pseudo distances")
+
+        if show:
+            plt.show()
+
+        return fig, ax, dist_grid
 
 if __name__ == "__main__":
-    scenario_types = [
-        "CPM_entire",
-        # "interchange_1",
-        # "interchange_2",
-        # "interchange_3",
-        # "intersection_1",
-        # "intersection_2",
-        # "intersection_3",
-        # "intersection_4",
-        # "intersection_5",
-        # "intersection_6",
-        # "intersection_7",
-        # "intersection_8",
-        # "on_ramp_1",
-        # "on_ramp_2_multilane",
-        # "roundabout_1",
-        # "roundabout_2",
-        # "pseudo_distance_example",
-    ]  # See sigmarl/constants.py for all available maps
+    num_points = 200
+    theta = np.linspace(0.0, 2.0 * np.pi, num_points, endpoint=True)
+    radius = 3.0
+    center = np.array([4.0, 1.0])
+    circle = np.stack(
+        [center[0] + radius * np.cos(theta), center[1] + radius * np.sin(theta)],
+        axis=1,
+    )
+    polyline = torch.tensor(circle, dtype=torch.float32)
+    ed = PseudoDistance(scenario_type="demo", map=None)
 
-    for scenario_type in scenario_types:
-        map = MapManager(scenario_type=scenario_type, device="cpu", lane_width=0.3)
-        pseudo_distance = PseudoDistance(scenario_type, map)
+    ed.visualize_pseudo_distance(
+        polyline,
+        xlim=(-2, 10),
+        ylim=(-3, 5),
+        resolution=200,
+    )
 
-        for ref_id in range(len(map.parser._reference_paths_ids)):
-            pseudo_distance.visualize(ref_id=ref_id, grid_resolution=0.005)
+    polyline = torch.tensor([[0.0, 0.0], [5.0, 2.0], [8.0, 0.0]])
+    ed.visualize_pseudo_distance(
+        polyline,
+        xlim=(-2, 10),
+        ylim=(-3, 5),
+        resolution=200,
+    )
+# if __name__ == "__main__":
+#     scenario_types = [
+#         "CPM_entire",
+#         # "interchange_1",
+#         # "interchange_2",
+#         # "interchange_3",
+#         # "intersection_1",
+#         # "intersection_2",
+#         # "intersection_3",
+#         # "intersection_4",
+#         # "intersection_5",
+#         # "intersection_6",
+#         # "intersection_7",
+#         # "intersection_8",
+#         # "on_ramp_1",
+#         # "on_ramp_2_multilane",
+#         # "roundabout_1",
+#         # "roundabout_2",
+#         # "pseudo_distance_example",
+#     ]  # See sigmarl/constants.py for all available maps
+
+#     for scenario_type in scenario_types:
+#         map = MapManager(scenario_type=scenario_type, device="cpu", lane_width=0.3)
+#         pseudo_distance = PseudoDistance(scenario_type, map)
+
+#         for ref_id in range(len(map.parser._reference_paths_ids)):
+#             pseudo_distance.visualize(ref_id=ref_id, grid_resolution=0.005)
