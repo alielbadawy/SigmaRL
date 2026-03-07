@@ -296,25 +296,42 @@ class ParseOSM(ParseMapBase):
     def _compute_boundaries(self, center_line):
         """Compute left and right boundaries of the given center line."""
 
-        def normalize(v):
-            norm = torch.norm(v)
-            return v if norm == 0 else v / norm
+        if center_line.shape[0] < 2:
+            return center_line.clone(), center_line.clone()
+
+        half_w = self._width / 2
+        eps = 1e-6
+        miter_limit = 4.0  # clamp sharp corners to avoid huge spikes
+
+        seg = center_line[1:] - center_line[:-1]
+        seg_len = torch.norm(seg, dim=1).clamp_min(eps)
+        seg_dir = seg / seg_len.unsqueeze(1)
+        seg_normals = torch.stack([-seg_dir[:, 1], seg_dir[:, 0]], dim=1)
 
         left_boundary = []
         right_boundary = []
 
-        for i in range(len(center_line) - 1):
-            p1 = center_line[i]
-            p2 = center_line[i + 1]
-            direction = p2 - p1
-            perp_direction = torch.tensor([-direction[1], direction[0]])
-            perp_direction = normalize(perp_direction)
+        num_pts = center_line.shape[0]
+        for i in range(num_pts):
+            if i == 0:
+                n = seg_normals[0]
+                miter_len = half_w
+            elif i == num_pts - 1:
+                n = seg_normals[-1]
+                miter_len = half_w
+            else:
+                n = seg_normals[i - 1] + seg_normals[i]
+                n_norm = torch.norm(n)
+                if n_norm < eps:
+                    n = seg_normals[i]
+                    n_norm = torch.norm(n).clamp_min(eps)
+                n = n / n_norm
 
-            left_boundary.append(p1 + perp_direction * self._width / 2)
-            right_boundary.append(p1 - perp_direction * self._width / 2)
+                dot = torch.dot(n, seg_normals[i - 1]).clamp_min(1e-3)
+                miter_len = (half_w / dot).clamp_max(half_w * miter_limit)
 
-        left_boundary.append(center_line[-1] + perp_direction * self._width / 2)
-        right_boundary.append(center_line[-1] - perp_direction * self._width / 2)
+            left_boundary.append(center_line[i] + n * miter_len)
+            right_boundary.append(center_line[i] - n * miter_len)
 
         return torch.stack(left_boundary), torch.stack(right_boundary)
 
