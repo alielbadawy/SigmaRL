@@ -14,7 +14,7 @@ class EuclideanDistance:
     """
 
     def __init__(
-        self, scenario_type: str, map: Optional[MapManager] = None, kappa: float = 25
+        self, scenario_type: str, map: Optional[MapManager] = None, kappa: float = 15 # 15 works for rectangle, but does not work for test
     ):
         self.scenario_type = scenario_type
         self.map = map

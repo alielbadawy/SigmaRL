@@ -622,6 +622,20 @@ SCENARIOS = {
         "lane_width": 0.2,  # [m] Lane width
         "scale": 1e5,  # Scale the map
     },
+    "rectangle": {
+        "map_path": "rectangle.osm",
+        "n_agents": 1,
+        "name": "Rectangle",
+        "reference_paths_ids": [["1"]],
+        "neighboring_lanelet_ids": {
+            "1": ["1"],  # Lanelet with ID "1"
+        },
+        "figsize_x": 2.5,
+        "viewer_zoom": 1.05,  # For VMAS render
+        "lane_width": 0.3,  # [m] Lane width
+        "scale": 1e2,  # Scale the map
+        "allow_untagged_lanelets": True,
+    },
     "test": {
         "map_path": "test.osm",
         "n_agents": 1,

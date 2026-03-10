@@ -45,7 +45,7 @@ class CBF_MARL_Evaluation:
         random_seed=0,
         n_circles_approximate_vehicle: int = 3,
         is_load_out_td: bool = False,
-        distance_method: str = "pseudo", # or pseudo or euclidean
+        distance_method: str = "euclidean", # or pseudo or euclidean
         obs_noise_level=None,
     ):
         self.path = path
@@ -897,6 +897,10 @@ def plot_actions(
             steps = [56, 129, 200, 400]
         elif scenario_type == "intersection_6":
             steps = [41, 61, 115, 552]
+        elif scenario_type == "rectangle":
+            steps = [0, 150, 300, 450]
+        else:
+            steps = [0]
 
     for step in steps:
         evaluation.visualize_action_of_agent_i(
@@ -907,7 +911,7 @@ def plot_actions(
 if __name__ == "__main__":
     policy_path = "checkpoints/itsc25"
     is_load_out_td = False
-    distance_method = "pseudo"  # "pseudo" or "euclidean"
+    distance_method = "euclidean"  # "pseudo" or "euclidean"
 
     print("What do you want to evaluate?")
     print("1. Computationally efficiency")
@@ -920,6 +924,7 @@ if __name__ == "__main__":
         scenario_types = [
             "CPM_entire",
             "test",
+            "rectangle",
         ]
 
         (
@@ -967,7 +972,8 @@ if __name__ == "__main__":
             # "interchange_3",
             # "intersection_4",
             # "intersection_6",
-            "test",
+            #"test",
+            "rectangle",
         ]
 
         (
@@ -1011,6 +1017,7 @@ if __name__ == "__main__":
                 # "intersection_4",
                 # "intersection_6",
                 "test",
+                "rectangle",
             ]
             for scenario_type in scenario_types:
                 plot_actions(
