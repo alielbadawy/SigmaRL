@@ -45,6 +45,9 @@ class ParseOSM(ParseMapBase):
                 "neighboring_lanelet_ids"
             ]
             self._fig_title = SCENARIOS[scenario_type]["name"]
+            self._allow_untagged_lanelets = SCENARIOS[scenario_type].get(
+                "allow_untagged_lanelets", False
+            )
         except (KeyError):
             raise KeyError(
                 f"Scenario '{scenario_type}' does not exist. If you have added new scenarios, please include them in `SCENARIOS` in utilities/constants.py."
@@ -98,12 +101,29 @@ class ParseOSM(ParseMapBase):
             lon = (lon - self.bounds["min_y"]) * self._scale + self._width * 1.2
             self._nodes[node_id] = (lat, lon)
 
+        used_lanelet_ids = set()
+        if self._allow_untagged_lanelets:
+            for way in root.findall("way"):
+                tag = way.find("tag[@k='lanes']")
+                if tag is not None:
+                    try:
+                        used_lanelet_ids.add(int(tag.get("v")))
+                    except (TypeError, ValueError):
+                        pass
+            next_untagged_id = 1
+
         # Extract ways
         for way in root.findall("way"):
             way_id = int(way.get("id"))
             node_refs = [int(nd.get("ref")) for nd in way.findall("nd")]
             tag = way.find("tag[@k='lanes']")
             lanes = int(tag.get("v")) if tag is not None else None
+            if lanes is None and self._allow_untagged_lanelets:
+                while next_untagged_id in used_lanelet_ids:
+                    next_untagged_id += 1
+                lanes = next_untagged_id
+                used_lanelet_ids.add(lanes)
+                next_untagged_id += 1
             self._ways[way_id] = {"nodes": node_refs, "lanes": lanes}
 
     def _process_map_data(self):
@@ -303,7 +323,14 @@ class ParseOSM(ParseMapBase):
         eps = 1e-6
         miter_limit = 4.0  # clamp sharp corners to avoid huge spikes
 
-        seg = center_line[1:] - center_line[:-1]
+        is_loop = (center_line[0] - center_line[-1]).norm().item() <= eps
+        if is_loop:
+            # Avoid a degenerate zero-length segment at the end of a closed loop
+            center = center_line[:-1]
+        else:
+            center = center_line
+
+        seg = center[1:] - center[:-1]
         seg_len = torch.norm(seg, dim=1).clamp_min(eps)
         seg_dir = seg / seg_len.unsqueeze(1)
         seg_normals = torch.stack([-seg_dir[:, 1], seg_dir[:, 0]], dim=1)
@@ -311,27 +338,43 @@ class ParseOSM(ParseMapBase):
         left_boundary = []
         right_boundary = []
 
-        num_pts = center_line.shape[0]
+        num_pts = center.shape[0]
         for i in range(num_pts):
-            if i == 0:
-                n = seg_normals[0]
-                miter_len = half_w
-            elif i == num_pts - 1:
-                n = seg_normals[-1]
-                miter_len = half_w
-            else:
-                n = seg_normals[i - 1] + seg_normals[i]
+            if is_loop:
+                n_prev = seg_normals[i - 1] if i > 0 else seg_normals[-1]
+                n_next = seg_normals[i] if i < num_pts - 1 else seg_normals[0]
+                n = n_prev + n_next
                 n_norm = torch.norm(n)
                 if n_norm < eps:
-                    n = seg_normals[i]
+                    n = n_next
                     n_norm = torch.norm(n).clamp_min(eps)
                 n = n / n_norm
-
-                dot = torch.dot(n, seg_normals[i - 1]).clamp_min(1e-3)
+                dot = torch.dot(n, n_prev).clamp_min(1e-3)
                 miter_len = (half_w / dot).clamp_max(half_w * miter_limit)
+            else:
+                if i == 0:
+                    n = seg_normals[0]
+                    miter_len = half_w
+                elif i == num_pts - 1:
+                    n = seg_normals[-1]
+                    miter_len = half_w
+                else:
+                    n = seg_normals[i - 1] + seg_normals[i]
+                    n_norm = torch.norm(n)
+                    if n_norm < eps:
+                        n = seg_normals[i]
+                        n_norm = torch.norm(n).clamp_min(eps)
+                    n = n / n_norm
 
-            left_boundary.append(center_line[i] + n * miter_len)
-            right_boundary.append(center_line[i] - n * miter_len)
+                    dot = torch.dot(n, seg_normals[i - 1]).clamp_min(1e-3)
+                    miter_len = (half_w / dot).clamp_max(half_w * miter_limit)
+
+            left_boundary.append(center[i] + n * miter_len)
+            right_boundary.append(center[i] - n * miter_len)
+
+        if is_loop:
+            left_boundary.append(left_boundary[0].clone())
+            right_boundary.append(right_boundary[0].clone())
 
         return torch.stack(left_boundary), torch.stack(right_boundary)
 
